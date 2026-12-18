@@ -118,16 +118,75 @@ def kartu_kajian(sub, kunci):
                              use_container_width=True):
                     st.session_state.detail_id = r["id"]
 
-st.title("📖 Dashboard Jadwal Kajian")
-st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
-           f"Total {len(df)} jadwal")
-
 @st.dialog("Detail Kajian", width="large")
 def dialog_detail(row):
     tampil_detail(row)
     if st.button("Tutup", use_container_width=True):
         st.session_state.detail_id = None
         st.rerun()
+
+st.title("📖 Dashboard Jadwal Kajian")
+st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
+           f"Total {len(df)} jadwal")
+
+# ---------- filter di paling atas, default kosong ----------
+st.header("Filter Jadwal")
+
+if "kota" in df.columns:
+    daftar_kota = sorted(k for k in df["kota"].unique()
+                         if k != "tidak ada info")
+    kota_terpilih = st.selectbox(
+        "Nama kota", daftar_kota, index=None,
+        placeholder="Pilih kota (opsional)")
+else:
+    kota_terpilih = None
+
+df_kota = df if kota_terpilih is None else df[df["kota"] == kota_terpilih]
+
+mode_filter = st.radio(
+    "Filter berdasarkan",
+    ["Nama pengisi kajian", "Nama masjid"],
+    index=None, horizontal=True)
+
+kolom_filter = None
+terpilih_nama = None
+cari = ""
+if mode_filter is not None:
+    kolom_filter = ("pengisi_kajian" if mode_filter == "Nama pengisi kajian"
+                    else "nama_masjid")
+    cari = st.text_input("Ketik untuk mencari",
+                         placeholder="mis. Firanda / Al Ikhlas")
+    pilihan = sorted(df_kota[kolom_filter].unique())
+    if cari:
+        pilihan = [p for p in pilihan if cari.lower() in p.lower()]
+    terpilih_nama = st.selectbox(
+        mode_filter, pilihan, index=None,
+        placeholder=f"Pilih {mode_filter.lower()} (opsional)")
+
+filter_aktif = (kota_terpilih is not None or cari != ""
+                or terpilih_nama is not None)
+
+if filter_aktif:
+    hasil = df_kota
+    if kolom_filter is not None and cari:
+        hasil = hasil[hasil[kolom_filter].str.contains(
+            cari, case=False, na=False)]
+    if terpilih_nama is not None:
+        hasil = hasil[hasil[kolom_filter] == terpilih_nama]
+
+    st.write(f"Ditemukan **{len(hasil)}** jadwal")
+    kolom_tampil = [c for c in df.columns
+                    if c not in ("tanggal_dt", "kelompok", "urutan")]
+    st.dataframe(hasil[kolom_tampil], hide_index=True,
+                 use_container_width=True)
+
+    for _, r in hasil.iterrows():
+        with st.expander(f"{r['tanggal']} • {r['jam']} • {r['judul_kajian']}"):
+            tampil_detail(r)
+else:
+    st.caption("Belum ada filter dipilih, menampilkan jadwal hari ini dan besok di bawah.")
+
+st.divider()
 
 # ---------- layar utama: hari ini & besok ----------
 kiri, kanan = st.columns(2)
@@ -145,32 +204,3 @@ if st.session_state.detail_id is not None:
     terpilih = df[df["id"] == st.session_state.detail_id]
     if not terpilih.empty:
         dialog_detail(terpilih.iloc[0])
-
-# ---------- filter ----------
-st.divider()
-st.header("Filter Jadwal")
-
-mode_filter = st.radio("Filter berdasarkan",
-                       ["Nama pengisi kajian", "Nama masjid"], horizontal=True)
-kolom_filter = "pengisi_kajian" if mode_filter == "Nama pengisi kajian" else "nama_masjid"
-
-cari = st.text_input("Ketik untuk mencari", placeholder="mis. Firanda / Al Ikhlas")
-pilihan = sorted(df[kolom_filter].unique())
-if cari:
-    pilihan = [p for p in pilihan if cari.lower() in p.lower()]
-terpilih_nama = st.selectbox(mode_filter, ["(semua)"] + pilihan)
-
-hasil = df
-if cari:
-    hasil = hasil[hasil[kolom_filter].str.contains(cari, case=False, na=False)]
-if terpilih_nama != "(semua)":
-    hasil = hasil[hasil[kolom_filter] == terpilih_nama]
-
-st.write(f"Ditemukan **{len(hasil)}** jadwal")
-kolom_tampil = [c for c in df.columns
-                if c not in ("tanggal_dt", "kelompok", "urutan")]
-st.dataframe(hasil[kolom_tampil], hide_index=True, use_container_width=True)
-
-for _, r in hasil.iterrows():
-    with st.expander(f"{r['tanggal']} • {r['jam']} • {r['judul_kajian']}"):
-        tampil_detail(r)
