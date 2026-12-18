@@ -102,6 +102,9 @@ except Exception as e:
 HARI_INI = datetime.now(ZoneInfo("Asia/Jakarta")).date()
 BESOK = HARI_INI + timedelta(days=1)
 
+# buang jadwal yang sudah lewat, sisakan hari ini dan seterusnya
+df = df[df["tanggal_dt"] >= HARI_INI].reset_index(drop=True)
+
 if "detail_id" not in st.session_state:
     st.session_state.detail_id = None
 
