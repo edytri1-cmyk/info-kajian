@@ -1,9 +1,11 @@
 import re
 import pandas as pd
+import requests
 import streamlit as st
 from datetime import date, timedelta
 
-FILE_CSV = "kajian_rows_1.csv"
+# nama tabel di Supabase, sesuaikan kalau beda
+TABEL = "kajian"
 
 st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
 
@@ -40,13 +42,37 @@ def kelompok_waktu(jam):
 
 @st.cache_data(ttl=300)
 def muat_data():
-    df = pd.read_csv(FILE_CSV, dtype=str).fillna("tidak ada info")
+    url = st.secrets["SUPABASE_URL"].rstrip("/")
+    key = st.secrets["SUPABASE_KEY"]
+    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+    semua, mulai, ukuran = [], 0, 1000
+    while True:
+        r = requests.get(
+            f"{url}/rest/v1/{TABEL}",
+            headers={**headers, "Range-Unit": "items",
+                     "Range": f"{mulai}-{mulai + ukuran - 1}"},
+            params={"select": "*", "order": "tanggal.asc,jam.asc"},
+            timeout=30,
+        )
+        r.raise_for_status()
+        batch = r.json()
+        semua.extend(batch)
+        if len(batch) < ukuran:
+            break
+        mulai += ukuran
+    df = pd.DataFrame(semua).astype(str).fillna("tidak ada info")
+    df = df.replace({"None": "tidak ada info", "nan": "tidak ada info", "": "tidak ada info"})
     df["tanggal_dt"] = pd.to_datetime(df["tanggal"], errors="coerce").dt.date
     df["kelompok"] = df["jam"].apply(kelompok_waktu)
     df["urutan"] = df["kelompok"].apply(KELOMPOK.index)
     return df.sort_values(["tanggal", "urutan", "jam"]).reset_index(drop=True)
 
-df = muat_data()
+try:
+    df = muat_data()
+except Exception as e:
+    st.error(f"Gagal mengambil data dari Supabase: {e}")
+    st.stop()
+
 HARI_INI = date.today()
 BESOK = HARI_INI + timedelta(days=1)
 
