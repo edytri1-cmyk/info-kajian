@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 # nama tabel di Supabase, sesuaikan kalau beda
 TABEL = "kajian"
 
-st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
+st.set_page_config(page_title="Agenda Kajian Islam", layout="wide")
 
 st.markdown("""
 <style>
@@ -147,7 +147,7 @@ def dialog_detail(row):
         st.session_state.detail_id = None
         st.rerun()
 
-st.title("📖 Dashboard Jadwal Kajian")
+st.title("📖 Agenda Kajian Islam")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
