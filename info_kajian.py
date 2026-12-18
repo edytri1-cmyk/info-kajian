@@ -141,7 +141,7 @@ def dialog_detail(row):
         st.session_state.detail_id = None
         st.rerun()
 
-st.title("📖 Dashboard Jadwal Kajian")
+st.title("📖 Agenda Kajian Islam")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
