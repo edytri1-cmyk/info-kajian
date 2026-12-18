@@ -144,23 +144,59 @@ else:
     st.warning("Kolom kota tidak ditemukan di tabel Supabase.")
 
 if kota_terpilih is not None:
-    hasil = df[df["kota"] == kota_terpilih]
+    import html as html_lib
+
+    hasil = df[df["kota"] == kota_terpilih].copy()
+
+    kolom_tampil = {
+        "nama_masjid": "Nama Masjid",
+        "kecamatan": "Kecamatan",
+        "judul_kajian": "Judul Kajian",
+        "pengisi_kajian": "Pengisi Kajian",
+        "tanggal": "Tanggal",
+        "hari": "Hari",
+        "jam": "Jam",
+    }
+    kolom_tampil = {k: v for k, v in kolom_tampil.items()
+                    if k in hasil.columns}
+
+    # buang baris yang semua kolom tampilnya kosong / tidak ada info
+    isi = hasil[list(kolom_tampil)].replace("tidak ada info", "")
+    hasil = hasil[isi.apply(lambda b: any(str(x).strip() for x in b), axis=1)]
 
     st.write(f"Ditemukan **{len(hasil)}** jadwal di **{kota_terpilih}**")
-    kolom_tampil = [c for c in df.columns
-                    if c not in ("tanggal_dt", "kelompok", "urutan")]
-    st.dataframe(
-        hasil[kolom_tampil],
-        hide_index=True,
-        use_container_width=True,
-        height=500,
-        column_config={
-            c: st.column_config.TextColumn(c, width=220)
-            for c in kolom_tampil
-        },
-    )
-    st.caption("Geser tabel ke samping untuk melihat kolom lain. "
-               "Kosongkan filter kota untuk kembali ke jadwal hari ini dan besok.")
+
+    lebar = {"nama_masjid": 18, "kecamatan": 12, "judul_kajian": 28,
+             "pengisi_kajian": 18, "tanggal": 10, "hari": 7, "jam": 7}
+    kepala = "".join(
+        f'<th style="width:{lebar.get(k, 12)}%">{v}</th>'
+        for k, v in kolom_tampil.items())
+    baris_html = ""
+    for _, r in hasil.iterrows():
+        sel = ""
+        for k in kolom_tampil:
+            nilai = "" if r[k] == "tidak ada info" else str(r[k])
+            sel += f"<td>{html_lib.escape(nilai)}</td>"
+        baris_html += f"<tr>{sel}</tr>"
+
+    st.markdown(f"""
+    <style>
+    .tabel-kajian {{ width:100%; border-collapse:collapse;
+                     table-layout:fixed; font-size:0.85rem; }}
+    .tabel-kajian th, .tabel-kajian td {{
+        border:1px solid #ddd; padding:6px 8px; text-align:left;
+        vertical-align:top; word-wrap:break-word;
+        overflow-wrap:break-word; white-space:normal; }}
+    .tabel-kajian th {{ background-color:#f0f2f6; }}
+    .tabel-kajian tr:nth-child(even) {{ background-color:#fafafa; }}
+    </style>
+    <table class="tabel-kajian">
+      <thead><tr>{kepala}</tr></thead>
+      <tbody>{baris_html}</tbody>
+    </table>
+    """, unsafe_allow_html=True)
+
+    st.caption("Kosongkan filter kota untuk kembali ke jadwal hari ini dan besok.")
 else:
     st.caption("Belum ada kota dipilih, menampilkan jadwal hari ini dan besok di bawah.")
     st.divider()
