@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 # nama tabel di Supabase, sesuaikan kalau beda
 TABEL = "kajian"
 
-st.set_page_config(page_title="Agenda Kajian Islam", layout="wide")
+st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
 
 st.markdown("""
 <style>
@@ -20,17 +20,23 @@ div[data-testid="stDialog"] div[role="dialog"] {
 div[data-testid="stDialog"] div[role="dialog"] > div {
     background-color: transparent;
 }
-/* tabel hasil filter, mengikuti tema gelap/terang */
-.tabel-kajian { width:100%; border-collapse:collapse;
-                table-layout:fixed; font-size:0.85rem;
-                color:inherit; background-color:transparent; }
-.tabel-kajian th, .tabel-kajian td {
-    border:1px solid rgba(128,128,128,0.4); padding:6px 8px;
-    text-align:left; vertical-align:top; word-wrap:break-word;
-    overflow-wrap:break-word; white-space:normal;
-    background-color:transparent; color:inherit; }
-.tabel-kajian th { background-color:rgba(128,128,128,0.18);
-                   font-weight:600; }
+/* grid card hasil filter: 4 per baris di laptop, 1 di HP */
+.grid-kajian { display:grid; grid-template-columns:repeat(4, 1fr);
+               gap:12px; }
+@media (max-width: 1100px) {
+    .grid-kajian { grid-template-columns:repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+    .grid-kajian { grid-template-columns:1fr; }
+}
+.card-kajian { border:1px solid rgba(128,128,128,0.4);
+               border-radius:10px; padding:12px 14px;
+               background-color:rgba(128,128,128,0.08);
+               color:inherit; }
+.card-kajian .judul { font-weight:700; font-size:1rem;
+                      margin-bottom:8px; line-height:1.35; }
+.card-kajian .baris { font-size:0.85rem; margin:3px 0;
+                      line-height:1.4; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -141,7 +147,7 @@ def dialog_detail(row):
         st.session_state.detail_id = None
         st.rerun()
 
-st.title("📖 Agenda Kajian Islam")
+st.title("📖 Dashboard Jadwal Kajian")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
@@ -161,43 +167,55 @@ else:
 if kota_terpilih is not None:
     hasil = df[df["kota"] == kota_terpilih].copy()
 
-    kolom_tampil = {
-        "nama_masjid": "Nama Masjid",
-        "kecamatan": "Kecamatan",
-        "judul_kajian": "Judul Kajian",
-        "pengisi_kajian": "Pengisi Kajian",
-        "tanggal": "Tanggal",
-        "hari": "Hari",
-        "jam": "Jam",
-    }
-    kolom_tampil = {k: v for k, v in kolom_tampil.items()
-                    if k in hasil.columns}
-
-    # buang baris yang semua kolom tampilnya kosong / tidak ada info
-    isi = hasil[list(kolom_tampil)].replace("tidak ada info", "")
-    hasil = hasil[isi.apply(lambda b: any(str(x).strip() for x in b), axis=1)]
+    # buang baris yang judul dan masjidnya sama-sama kosong
+    hasil = hasil[~((hasil["judul_kajian"] == "tidak ada info") &
+                     (hasil["nama_masjid"] == "tidak ada info"))]
 
     st.write(f"Ditemukan **{len(hasil)}** jadwal di **{kota_terpilih}**")
 
-    lebar = {"nama_masjid": 18, "kecamatan": 12, "judul_kajian": 28,
-             "pengisi_kajian": 18, "tanggal": 10, "hari": 7, "jam": 7}
-    kepala = "".join(
-        f'<th style="width:{lebar.get(k, 12)}%">{v}</th>'
-        for k, v in kolom_tampil.items())
-    baris_html = ""
-    for _, r in hasil.iterrows():
-        sel = ""
-        for k in kolom_tampil:
-            nilai = "" if r[k] == "tidak ada info" else str(r[k])
-            sel += f"<td>{html_lib.escape(nilai)}</td>"
-        baris_html += f"<tr>{sel}</tr>"
+    def bersih(nilai):
+        nilai = str(nilai).strip()
+        return "" if nilai == "tidak ada info" else nilai
 
-    st.markdown(f"""
-    <table class="tabel-kajian">
-      <thead><tr>{kepala}</tr></thead>
-      <tbody>{baris_html}</tbody>
-    </table>
-    """, unsafe_allow_html=True)
+    cards = ""
+    for _, r in hasil.iterrows():
+        baris = []
+        masjid = bersih(r.get("nama_masjid", ""))
+        kecamatan = bersih(r.get("kecamatan", ""))
+        if masjid:
+            teks = f"🕌 {masjid}"
+            if kecamatan:
+                teks += f", {kecamatan}"
+            baris.append(html_lib.escape(teks))
+        pengisi = bersih(r.get("pengisi_kajian", ""))
+        if pengisi:
+            baris.append(html_lib.escape(f"🎙 {pengisi}"))
+        hari = bersih(r.get("hari", ""))
+        tanggal = bersih(r.get("tanggal", ""))
+        jam = bersih(r.get("jam", ""))
+        waktu = ", ".join(x for x in [hari, tanggal] if x)
+        if jam:
+            waktu = f"{waktu} • {jam}" if waktu else jam
+        if waktu:
+            baris.append(html_lib.escape(f"🗓 {waktu}"))
+        sumber = bersih(r.get("sumber", ""))
+        if sumber.startswith("http"):
+            baris.append(
+                f'🔗 <a href="{html_lib.escape(sumber, quote=True)}" '
+                f'target="_blank" rel="noopener">Sumber info</a>')
+        elif sumber:
+            baris.append(html_lib.escape(f"🔗 {sumber}"))
+
+        isi_baris = "".join(
+            f'<div class="baris">{b}</div>' for b in baris)
+        cards += f"""
+        <div class="card-kajian">
+          <div class="judul">{html_lib.escape(bersih(r.get("judul_kajian", "")) or "Kajian")}</div>
+          {isi_baris}
+        </div>"""
+
+    st.markdown(f'<div class="grid-kajian">{cards}</div>',
+                unsafe_allow_html=True)
 
     st.caption("Kosongkan filter kota untuk kembali ke jadwal hari ini dan besok.")
 else:
