@@ -10,6 +10,17 @@ TABEL = "kajian"
 
 st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
 
+st.markdown("""
+<style>
+div[data-testid="stDialog"] div[role="dialog"] {
+    background-color: #e8e8e8;
+}
+div[data-testid="stDialog"] div[role="dialog"] > div {
+    background-color: transparent;
+}
+</style>
+""", unsafe_allow_html=True)
+
 KELOMPOK = ["Ba'da Subuh", "Pagi / Dhuha", "Ba'da Dzuhur",
             "Ba'da Ashar", "Ba'da Maghrib", "Ba'da Isya", "Lainnya"]
 
