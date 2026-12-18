@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 # nama tabel di Supabase, sesuaikan kalau beda
 TABEL = "kajian"
 
-st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
+st.set_page_config(page_title="Agenda Kajian Islam", layout="wide")
 
 st.markdown("""
 <style>
