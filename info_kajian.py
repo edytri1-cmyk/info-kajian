@@ -133,12 +133,7 @@ with kanan:
 if st.session_state.detail_id is not None:
     terpilih = df[df["id"] == st.session_state.detail_id]
     if not terpilih.empty:
-        st.divider()
-        st.header("Detail Kajian")
-        tampil_detail(terpilih.iloc[0])
-        if st.button("Tutup detail"):
-            st.session_state.detail_id = None
-            st.rerun()
+        dialog_detail(terpilih.iloc[0])
 
 # ---------- filter ----------
 st.divider()
