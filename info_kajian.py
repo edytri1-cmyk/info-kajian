@@ -1,3 +1,4 @@
+import html as html_lib
 import re
 import pandas as pd
 import requests
@@ -12,6 +13,14 @@ st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
 
 st.markdown("""
 <style>
+/* popup detail abu-abu */
+div[data-testid="stDialog"] div[role="dialog"] {
+    background-color: #e8e8e8;
+}
+div[data-testid="stDialog"] div[role="dialog"] > div {
+    background-color: transparent;
+}
+/* tabel hasil filter, mengikuti tema gelap/terang */
 .tabel-kajian { width:100%; border-collapse:collapse;
                 table-layout:fixed; font-size:0.85rem;
                 color:inherit; background-color:transparent; }
@@ -23,6 +32,7 @@ st.markdown("""
 .tabel-kajian th { background-color:rgba(128,128,128,0.18);
                    font-weight:600; }
 </style>
+""", unsafe_allow_html=True)
 
 KELOMPOK = ["Ba'da Subuh", "Pagi / Dhuha", "Ba'da Dzuhur",
             "Ba'da Ashar", "Ba'da Maghrib", "Ba'da Isya", "Lainnya"]
@@ -133,7 +143,6 @@ st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
 # ---------- filter di paling atas, default kosong ----------
-# ---------- filter di paling atas, default kosong ----------
 st.header("Filter Jadwal")
 
 if "kota" in df.columns:
@@ -147,8 +156,6 @@ else:
     st.warning("Kolom kota tidak ditemukan di tabel Supabase.")
 
 if kota_terpilih is not None:
-    import html as html_lib
-
     hasil = df[df["kota"] == kota_terpilih].copy()
 
     kolom_tampil = {
@@ -183,16 +190,6 @@ if kota_terpilih is not None:
         baris_html += f"<tr>{sel}</tr>"
 
     st.markdown(f"""
-    <style>
-    .tabel-kajian {{ width:100%; border-collapse:collapse;
-                     table-layout:fixed; font-size:0.85rem; }}
-    .tabel-kajian th, .tabel-kajian td {{
-        border:1px solid #ddd; padding:6px 8px; text-align:left;
-        vertical-align:top; word-wrap:break-word;
-        overflow-wrap:break-word; white-space:normal; }}
-    .tabel-kajian th {{ background-color:#f0f2f6; }}
-    .tabel-kajian tr:nth-child(even) {{ background-color:#fafafa; }}
-    </style>
     <table class="tabel-kajian">
       <thead><tr>{kepala}</tr></thead>
       <tbody>{baris_html}</tbody>
