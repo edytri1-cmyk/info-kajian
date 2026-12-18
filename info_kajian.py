@@ -2,7 +2,8 @@ import re
 import pandas as pd
 import requests
 import streamlit as st
-from datetime import date, timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 # nama tabel di Supabase, sesuaikan kalau beda
 TABEL = "kajian"
@@ -44,7 +45,7 @@ def kelompok_waktu(jam):
 def muat_data():
     url = st.secrets["SUPABASE_URL"].rstrip("/")
     key = st.secrets["SUPABASE_KEY"]
-    headers = {"apikey": key, "Authorization": f"Bearer {key}"}
+    headers = {"apikey": key}
     semua, mulai, ukuran = [], 0, 1000
     while True:
         r = requests.get(
@@ -73,7 +74,8 @@ except Exception as e:
     st.error(f"Gagal mengambil data dari Supabase: {e}")
     st.stop()
 
-HARI_INI = date.today()
+# tanggal mengikuti WIB, bukan zona waktu server Streamlit Cloud (UTC)
+HARI_INI = datetime.now(ZoneInfo("Asia/Jakarta")).date()
 BESOK = HARI_INI + timedelta(days=1)
 
 if "detail_id" not in st.session_state:
