@@ -12,14 +12,17 @@ st.set_page_config(page_title="Dashboard Jadwal Kajian", layout="wide")
 
 st.markdown("""
 <style>
-div[data-testid="stDialog"] div[role="dialog"] {
-    background-color: #e8e8e8;
-}
-div[data-testid="stDialog"] div[role="dialog"] > div {
-    background-color: transparent;
-}
+.tabel-kajian { width:100%; border-collapse:collapse;
+                table-layout:fixed; font-size:0.85rem;
+                color:inherit; background-color:transparent; }
+.tabel-kajian th, .tabel-kajian td {
+    border:1px solid rgba(128,128,128,0.4); padding:6px 8px;
+    text-align:left; vertical-align:top; word-wrap:break-word;
+    overflow-wrap:break-word; white-space:normal;
+    background-color:transparent; color:inherit; }
+.tabel-kajian th { background-color:rgba(128,128,128,0.18);
+                   font-weight:600; }
 </style>
-""", unsafe_allow_html=True)
 
 KELOMPOK = ["Ba'da Subuh", "Pagi / Dhuha", "Ba'da Dzuhur",
             "Ba'da Ashar", "Ba'da Maghrib", "Ba'da Isya", "Lainnya"]
