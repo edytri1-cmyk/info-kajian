@@ -179,28 +179,24 @@ if filter_aktif:
                     if c not in ("tanggal_dt", "kelompok", "urutan")]
     st.dataframe(hasil[kolom_tampil], hide_index=True,
                  use_container_width=True)
-
-    for _, r in hasil.iterrows():
-        with st.expander(f"{r['tanggal']} • {r['jam']} • {r['judul_kajian']}"):
-            tampil_detail(r)
+    st.caption("Kosongkan semua filter untuk kembali ke jadwal hari ini dan besok.")
 else:
     st.caption("Belum ada filter dipilih, menampilkan jadwal hari ini dan besok di bawah.")
+    st.divider()
 
-st.divider()
+    # ---------- layar utama: hari ini & besok ----------
+    kiri, kanan = st.columns(2)
+    with kiri:
+        hari_ini = df[df["tanggal_dt"] == HARI_INI]
+        st.header(f"Hari Ini ({len(hari_ini)})")
+        kartu_kajian(hari_ini, "hari_ini")
+    with kanan:
+        besok = df[df["tanggal_dt"] == BESOK]
+        st.header(f"Besok ({len(besok)})")
+        kartu_kajian(besok, "besok")
 
-# ---------- layar utama: hari ini & besok ----------
-kiri, kanan = st.columns(2)
-with kiri:
-    hari_ini = df[df["tanggal_dt"] == HARI_INI]
-    st.header(f"Hari Ini ({len(hari_ini)})")
-    kartu_kajian(hari_ini, "hari_ini")
-with kanan:
-    besok = df[df["tanggal_dt"] == BESOK]
-    st.header(f"Besok ({len(besok)})")
-    kartu_kajian(besok, "besok")
-
-# ---------- detail dari klik ----------
-if st.session_state.detail_id is not None:
-    terpilih = df[df["id"] == st.session_state.detail_id]
-    if not terpilih.empty:
-        dialog_detail(terpilih.iloc[0])
+    # ---------- detail dari klik ----------
+    if st.session_state.detail_id is not None:
+        terpilih = df[df["id"] == st.session_state.detail_id]
+        if not terpilih.empty:
+            dialog_detail(terpilih.iloc[0])
