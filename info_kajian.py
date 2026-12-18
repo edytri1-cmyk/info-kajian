@@ -130,6 +130,7 @@ st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
 # ---------- filter di paling atas, default kosong ----------
+# ---------- filter di paling atas, default kosong ----------
 st.header("Filter Jadwal")
 
 if "kota" in df.columns:
@@ -140,48 +141,28 @@ if "kota" in df.columns:
         placeholder="Pilih kota (opsional)")
 else:
     kota_terpilih = None
+    st.warning("Kolom kota tidak ditemukan di tabel Supabase.")
 
-df_kota = df if kota_terpilih is None else df[df["kota"] == kota_terpilih]
+if kota_terpilih is not None:
+    hasil = df[df["kota"] == kota_terpilih]
 
-mode_filter = st.radio(
-    "Filter berdasarkan",
-    ["Nama pengisi kajian", "Nama masjid"],
-    index=None, horizontal=True)
-
-kolom_filter = None
-terpilih_nama = None
-cari = ""
-if mode_filter is not None:
-    kolom_filter = ("pengisi_kajian" if mode_filter == "Nama pengisi kajian"
-                    else "nama_masjid")
-    cari = st.text_input("Ketik untuk mencari",
-                         placeholder="mis. Firanda / Al Ikhlas")
-    pilihan = sorted(df_kota[kolom_filter].unique())
-    if cari:
-        pilihan = [p for p in pilihan if cari.lower() in p.lower()]
-    terpilih_nama = st.selectbox(
-        mode_filter, pilihan, index=None,
-        placeholder=f"Pilih {mode_filter.lower()} (opsional)")
-
-filter_aktif = (kota_terpilih is not None or cari != ""
-                or terpilih_nama is not None)
-
-if filter_aktif:
-    hasil = df_kota
-    if kolom_filter is not None and cari:
-        hasil = hasil[hasil[kolom_filter].str.contains(
-            cari, case=False, na=False)]
-    if terpilih_nama is not None:
-        hasil = hasil[hasil[kolom_filter] == terpilih_nama]
-
-    st.write(f"Ditemukan **{len(hasil)}** jadwal")
+    st.write(f"Ditemukan **{len(hasil)}** jadwal di **{kota_terpilih}**")
     kolom_tampil = [c for c in df.columns
                     if c not in ("tanggal_dt", "kelompok", "urutan")]
-    st.dataframe(hasil[kolom_tampil], hide_index=True,
-                 use_container_width=True)
-    st.caption("Kosongkan semua filter untuk kembali ke jadwal hari ini dan besok.")
+    st.dataframe(
+        hasil[kolom_tampil],
+        hide_index=True,
+        use_container_width=True,
+        height=500,
+        column_config={
+            c: st.column_config.TextColumn(c, width=220)
+            for c in kolom_tampil
+        },
+    )
+    st.caption("Geser tabel ke samping untuk melihat kolom lain. "
+               "Kosongkan filter kota untuk kembali ke jadwal hari ini dan besok.")
 else:
-    st.caption("Belum ada filter dipilih, menampilkan jadwal hari ini dan besok di bawah.")
+    st.caption("Belum ada kota dipilih, menampilkan jadwal hari ini dan besok di bawah.")
     st.divider()
 
     # ---------- layar utama: hari ini & besok ----------
