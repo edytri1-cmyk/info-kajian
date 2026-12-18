@@ -111,6 +111,13 @@ st.title("📖 Dashboard Jadwal Kajian")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
+@st.dialog("Detail Kajian", width="large")
+def dialog_detail(row):
+    tampil_detail(row)
+    if st.button("Tutup", use_container_width=True):
+        st.session_state.detail_id = None
+        st.rerun()
+
 # ---------- layar utama: hari ini & besok ----------
 kiri, kanan = st.columns(2)
 with kiri:
