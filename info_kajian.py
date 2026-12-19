@@ -152,7 +152,7 @@ st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
 # ---------- filter di paling atas, default kosong ----------
-st.header("Filter Jadwal")
+st.header("Pilih Wilayah")
 
 if "kota" in df.columns:
     daftar_kota = sorted(k for k in df["kota"].unique()
