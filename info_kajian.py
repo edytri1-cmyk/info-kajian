@@ -177,45 +177,66 @@ if kota_terpilih is not None:
         nilai = str(nilai).strip()
         return "" if nilai == "tidak ada info" else nilai
 
-    cards = ""
-    for _, r in hasil.iterrows():
-        baris = []
-        masjid = bersih(r.get("nama_masjid", ""))
-        kecamatan = bersih(r.get("kecamatan", ""))
-        if masjid:
-            teks = f"🕌 {masjid}"
-            if kecamatan:
-                teks += f", {kecamatan}"
-            baris.append(html_lib.escape(teks))
-        pengisi = bersih(r.get("pengisi_kajian", ""))
-        if pengisi:
-            baris.append(html_lib.escape(f"🎙 {pengisi}"))
-        hari = bersih(r.get("hari", ""))
-        tanggal = bersih(r.get("tanggal", ""))
-        jam = bersih(r.get("jam", ""))
-        waktu = ", ".join(x for x in [hari, tanggal] if x)
-        if jam:
-            waktu = f"{waktu} • {jam}" if waktu else jam
-        if waktu:
-            baris.append(html_lib.escape(f"🗓 {waktu}"))
-        sumber = bersih(r.get("sumber", ""))
-        if sumber.startswith("http"):
-            baris.append(
-                f'🔗 <a href="{html_lib.escape(sumber, quote=True)}" '
-                f'target="_blank" rel="noopener">Sumber info</a>')
-        elif sumber:
-            baris.append(html_lib.escape(f"🔗 {sumber}"))
+    def tampil_cards(sub):
+        if sub.empty:
+            st.info("Tidak ada jadwal.")
+            return
+        cards = ""
+        for _, r in sub.iterrows():
+            baris = []
+            masjid = bersih(r.get("nama_masjid", ""))
+            kecamatan = bersih(r.get("kecamatan", ""))
+            if masjid:
+                teks = f"🕌 {masjid}"
+                if kecamatan:
+                    teks += f", {kecamatan}"
+                baris.append(html_lib.escape(teks))
+            pengisi = bersih(r.get("pengisi_kajian", ""))
+            if pengisi:
+                baris.append(html_lib.escape(f"🎙 {pengisi}"))
+            hari = bersih(r.get("hari", ""))
+            tanggal = bersih(r.get("tanggal", ""))
+            jam = bersih(r.get("jam", ""))
+            waktu = ", ".join(x for x in [hari, tanggal] if x)
+            if jam:
+                waktu = f"{waktu} • {jam}" if waktu else jam
+            if waktu:
+                baris.append(html_lib.escape(f"🗓 {waktu}"))
+            sumber = bersih(r.get("sumber", ""))
+            if sumber.startswith("http"):
+                baris.append(
+                    f'🔗 <a href="{html_lib.escape(sumber, quote=True)}" '
+                    f'target="_blank" rel="noopener">Sumber info</a>')
+            elif sumber:
+                baris.append(html_lib.escape(f"🔗 {sumber}"))
 
-        isi_baris = "".join(
-            f'<div class="baris">{b}</div>' for b in baris)
-        cards += f"""
-        <div class="card-kajian">
-          <div class="judul">{html_lib.escape(bersih(r.get("judul_kajian", "")) or "Kajian")}</div>
-          {isi_baris}
-        </div>"""
+            isi_baris = "".join(
+                f'<div class="baris">{b}</div>' for b in baris)
+            cards += f"""
+            <div class="card-kajian">
+              <div class="judul">{html_lib.escape(bersih(r.get("judul_kajian", "")) or "Kajian")}</div>
+              {isi_baris}
+            </div>"""
 
-    st.markdown(f'<div class="grid-kajian">{cards}</div>',
-                unsafe_allow_html=True)
+        st.markdown(f'<div class="grid-kajian">{cards}</div>',
+                    unsafe_allow_html=True)
+
+    # pilah hasil filter kota: hari ini, besok, lusa dan seterusnya
+    hari_ini = hasil[hasil["tanggal_dt"] == HARI_INI]
+    besok = hasil[hasil["tanggal_dt"] == BESOK]
+    lusa_ke_atas = hasil[hasil["tanggal_dt"] > BESOK]
+
+    tab1, tab2, tab3 = st.tabs([
+        f"Hari Ini ({len(hari_ini)})",
+        f"Besok ({len(besok)})",
+        f"2 Hari Lagi ke Atas ({len(lusa_ke_atas)})",
+    ])
+    with tab1:
+        tampil_cards(hari_ini)
+    with tab2:
+        tampil_cards(besok)
+    with tab3:
+        tampil_cards(lusa_ke_atas)
 
     st.caption("Kosongkan filter kota untuk kembali ke jadwal hari ini dan besok.")
 else:
