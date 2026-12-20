@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 # nama tabel di Supabase, sesuaikan kalau beda
 TABEL = "kajian"
+TABEL_USULAN = "kajian_usulan"
 
 st.set_page_config(page_title="Agenda Kajian Islam", layout="wide")
 
@@ -42,6 +43,9 @@ div[data-testid="stDialog"] div[role="dialog"] > div {
 
 KELOMPOK = ["Ba'da Subuh", "Pagi / Dhuha", "Ba'da Dzuhur",
             "Ba'da Ashar", "Ba'da Maghrib", "Ba'da Isya", "Lainnya"]
+
+HARI_ID = ["Senin", "Selasa", "Rabu", "Kamis",
+           "Jumat", "Sabtu", "Minggu"]
 
 def kelompok_waktu(jam):
     teks = str(jam).lower()
@@ -147,9 +151,89 @@ def dialog_detail(row):
         st.session_state.detail_id = None
         st.rerun()
 
+def form_input_kajian():
+    with st.form("form_usulan", clear_on_submit=True):
+        judul = st.text_input("Judul kajian *")
+        pengisi = st.text_input("Pengisi kajian / ustadz")
+        nama_masjid = st.text_input("Nama masjid / tempat *")
+        kota = st.text_input("Kota *", placeholder="mis. Bekasi")
+        kecamatan = st.text_input("Kecamatan")
+        tanggal = st.date_input("Tanggal kajian *",
+                                min_value=HARI_INI, value=HARI_INI)
+        jam = st.text_input(
+            "Jam / waktu *",
+            placeholder="mis. Ba'da Maghrib, atau 19.30 WIB")
+        link_online = st.text_input(
+            "Link online (kalau ada)",
+            placeholder="https://...")
+        sumber = st.text_input(
+            "Sumber info / kontak pengirim",
+            placeholder="mis. Instagram @..., atau nomor WA")
+        # honeypot anti-bot: manusia tidak melihat field ini
+        jebakan = st.text_input("Jangan diisi",
+                                label_visibility="collapsed")
+
+        kirim = st.form_submit_button("Kirim Usulan",
+                                      use_container_width=True)
+
+    if not kirim:
+        return
+    if jebakan:
+        st.success("Terima kasih, usulan diterima.")
+        return
+
+    wajib = {"Judul kajian": judul, "Nama masjid": nama_masjid,
+             "Kota": kota, "Jam / waktu": jam}
+    kosong = [k for k, v in wajib.items() if not v.strip()]
+    if kosong:
+        st.error("Masih kosong: " + ", ".join(kosong))
+        return
+    if link_online.strip() and not link_online.strip().startswith("http"):
+        st.error("Link online harus diawali http:// atau https://")
+        return
+
+    data = {
+        "judul_kajian": judul.strip(),
+        "pengisi_kajian": pengisi.strip() or None,
+        "nama_masjid": nama_masjid.strip(),
+        "kecamatan": kecamatan.strip() or None,
+        "kota": kota.strip().title(),
+        "tanggal": tanggal.isoformat(),
+        "hari": HARI_ID[tanggal.weekday()],
+        "jam": jam.strip(),
+        "sumber": sumber.strip() or None,
+        "link_online": link_online.strip() or None,
+        "status": "menunggu",
+    }
+
+    url = st.secrets["SUPABASE_URL"].rstrip("/")
+    key = st.secrets["SUPABASE_KEY"]
+    try:
+        r = requests.post(
+            f"{url}/rest/v1/{TABEL_USULAN}",
+            headers={"apikey": key,
+                     "Authorization": f"Bearer {key}",
+                     "Content-Type": "application/json",
+                     "Prefer": "return=minimal"},
+            json=data, timeout=30)
+        r.raise_for_status()
+    except Exception as e:
+        st.error(f"Gagal mengirim usulan: {e}")
+        return
+
+    st.success("Terima kasih. Usulan masuk dan menunggu "
+               "peninjauan admin sebelum tayang.")
+    st.balloons()
+
 st.title("📖 Agenda Kajian Islam")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
+
+# ---------- form input dari umum ----------
+with st.expander("➕ Input Kajian dari Umum"):
+    st.caption("Punya info kajian? Kirim di sini, akan ditinjau "
+               "admin sebelum ditampilkan.")
+    form_input_kajian()
 
 # ---------- filter di paling atas, default kosong ----------
 st.header("Pilih Wilayah")
