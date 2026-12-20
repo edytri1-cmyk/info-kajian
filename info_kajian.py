@@ -165,7 +165,7 @@ def form_input_kajian():
             placeholder="mis. Ba'da Maghrib, atau 19.30 WIB")
         link_online = st.text_input(
             "Link online (kalau ada)",
-            placeholder="https://...")
+            placeholder="Kosongkan kalau kajian offline saja")
         sumber = st.text_input(
             "Sumber info / kontak pengirim",
             placeholder="mis. Instagram @..., atau nomor WA")
@@ -188,9 +188,15 @@ def form_input_kajian():
     if kosong:
         st.error("Masih kosong: " + ", ".join(kosong))
         return
-    if link_online.strip() and not link_online.strip().startswith("http"):
-        st.error("Link online harus diawali http:// atau https://")
-        return
+
+    # link boleh kosong, boleh tanpa https://,
+    # dan isian "tidak ada info" dianggap kosong
+    link = link_online.strip()
+    if link.lower() in ("tidak ada info", "tidak ada", "kosong",
+                        "offline", "-", "none", "nan"):
+        link = ""
+    if link and not link.lower().startswith(("http://", "https://")):
+        link = "https://" + link
 
     data = {
         "judul_kajian": judul.strip(),
@@ -202,7 +208,7 @@ def form_input_kajian():
         "hari": HARI_ID[tanggal.weekday()],
         "jam": jam.strip(),
         "sumber": sumber.strip() or None,
-        "link_online": link_online.strip() or None,
+        "link_online": link or None,
         "status": "menunggu",
     }
 
