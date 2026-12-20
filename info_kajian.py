@@ -218,7 +218,6 @@ def form_input_kajian():
         r = requests.post(
             f"{url}/rest/v1/{TABEL_USULAN}",
             headers={"apikey": key,
-                     "Authorization": f"Bearer {key}",
                      "Content-Type": "application/json",
                      "Prefer": "return=minimal"},
             json=data, timeout=30)
