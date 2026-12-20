@@ -77,8 +77,8 @@ def kelompok_waktu(jam):
 
 @st.cache_data(ttl=300)
 def muat_data():
-    url = st.secrets["SUPABASE_URL"].rstrip("/")
-    key = st.secrets["SUPABASE_KEY"]
+    url = st.secrets["SUPABASE_URL"].strip().rstrip("/")
+    key = st.secrets["SUPABASE_KEY"].strip()
     headers = {"apikey": key}
     semua, mulai, ukuran = [], 0, 1000
     while True:
@@ -212,8 +212,8 @@ def form_input_kajian():
         "status": "menunggu",
     }
 
-    url = st.secrets["SUPABASE_URL"].rstrip("/")
-    key = st.secrets["SUPABASE_KEY"]
+    url = st.secrets["SUPABASE_URL"].strip().rstrip("/")
+    key = st.secrets["SUPABASE_KEY"].strip()
     try:
         r = requests.post(
             f"{url}/rest/v1/{TABEL_USULAN}",
@@ -221,7 +221,9 @@ def form_input_kajian():
                      "Content-Type": "application/json",
                      "Prefer": "return=minimal"},
             json=data, timeout=30)
-        r.raise_for_status()
+        if r.status_code >= 400:
+            st.error(f"Gagal ({r.status_code}): {r.text}")
+            return
     except Exception as e:
         st.error(f"Gagal mengirim usulan: {e}")
         return
