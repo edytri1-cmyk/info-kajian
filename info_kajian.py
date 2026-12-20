@@ -156,7 +156,16 @@ def form_input_kajian():
         judul = st.text_input("Judul kajian *")
         pengisi = st.text_input("Pengisi kajian / ustadz")
         nama_masjid = st.text_input("Nama masjid / tempat *")
-        kota = st.text_input("Kota *", placeholder="mis. Bekasi")
+        # kota dipilih dari daftar yang sudah ada supaya
+        # penamaannya konsisten, mis. Kota Bekasi vs Kabupaten Bekasi
+        daftar_kota = sorted(
+            k for k in df["kota"].unique()
+            if k != "tidak ada info")
+        kota_pilihan = st.selectbox(
+            "Kota *", daftar_kota + ["Lainnya..."])
+        kota_lain = st.text_input(
+            "Kota lain (isi hanya kalau pilih Lainnya)",
+            placeholder="mis. Kota Surabaya")
         kecamatan = st.text_input("Kecamatan")
         tanggal = st.date_input("Tanggal kajian *",
                                 min_value=HARI_INI, value=HARI_INI)
@@ -181,6 +190,9 @@ def form_input_kajian():
     if jebakan:
         st.success("Terima kasih, usulan diterima.")
         return
+
+    kota = kota_lain.strip() if kota_pilihan == "Lainnya..." \
+        else kota_pilihan
 
     wajib = {"Judul kajian": judul, "Nama masjid": nama_masjid,
              "Kota": kota, "Jam / waktu": jam}
