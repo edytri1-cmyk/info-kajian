@@ -230,7 +230,7 @@ st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
 # ---------- form input dari umum ----------
-with st.expander("➕ Input Kajian dari Umum"):
+with st.expander("➕ Input info Kajian"):
     st.caption("Punya info kajian? Kirim di sini, akan ditinjau "
                "admin sebelum ditampilkan.")
     form_input_kajian()
