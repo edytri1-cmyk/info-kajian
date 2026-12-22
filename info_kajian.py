@@ -288,7 +288,7 @@ mask_sunnah = df["sumber"].apply(dari_kajian_sunnah)
 pilihan_sumber = st.radio(
     "Sumber kajian",
     [f"Kajian Sunnah ({mask_sunnah.sum()})",
-     f"Selain Kajian Sunnah ({(~mask_sunnah).sum()})",
+     f"Kajian Umum ({(~mask_sunnah).sum()})",
      f"Semua ({len(df)})"],
     index=0, horizontal=True)
 
