@@ -280,22 +280,25 @@ else:
     st.warning("Kolom kota tidak ditemukan di tabel Supabase.")
 
 # ---------- filter sumber kajian ----------
-def dari_kajian_sunnah(sumber):
+# selain kajian sunnah = hanya dari majelis.info dan
+# masjidagungalazhar.com, selebihnya kajian sunnah
+def dari_selain_kajian_sunnah(sumber):
     s = str(sumber).lower()
-    return "kajiansunnah.info" in s or "jadwalkajiansunnah" in s
+    return "majelis.info" in s or "masjidagungalazhar.com" in s
 
-mask_sunnah = df["sumber"].apply(dari_kajian_sunnah)
+mask_selain = df["sumber"].apply(dari_selain_kajian_sunnah)
+mask_sunnah = ~mask_selain
 pilihan_sumber = st.radio(
     "Sumber kajian",
     [f"Kajian Sunnah ({mask_sunnah.sum()})",
-     f"Kajian Umum ({(~mask_sunnah).sum()})",
+     f"Selain Kajian Sunnah ({mask_selain.sum()})",
      f"Semua ({len(df)})"],
     index=0, horizontal=True)
 
 if pilihan_sumber.startswith("Kajian Sunnah"):
     df_tampil = df[mask_sunnah]
 elif pilihan_sumber.startswith("Selain"):
-    df_tampil = df[~mask_sunnah]
+    df_tampil = df[mask_selain]
 else:
     df_tampil = df
 
