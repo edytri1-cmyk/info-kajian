@@ -253,6 +253,7 @@ st.info(
     "ℹ️ **Sumber data:** jadwal di halaman ini dihimpun dari "
     "[kajiansunnah.info](https://kajiansunnah.info), "
     "[majelis.info](https://majelis.info), "
+    "web al azhar(https://masjidagungalazhar.com), "
     "channel Telegram [@jadwalkajianID](https://t.me/jadwalkajianID) "
     "dan [@jadwalkajiansunnah](https://t.me/jadwalkajiansunnah), "
     "serta inputan info dari umum. Tautan sumber tiap jadwal ada di "
