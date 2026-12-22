@@ -255,7 +255,7 @@ st.info(
     "[majelis.info](https://majelis.info), "
     "channel Telegram [@jadwalkajianID](https://t.me/jadwalkajianID) "
     "dan [@jadwalkajiansunnah](https://t.me/jadwalkajiansunnah), "
-    "serta usulan masyarakat. Tautan sumber tiap jadwal ada di "
+    "serta inputan info dari umum. Tautan sumber tiap jadwal ada di "
     "kartu kajiannya. Jadwal dapat berubah sewaktu-waktu, "
     "mohon konfirmasi ke panitia atau masjid setempat."
 )
