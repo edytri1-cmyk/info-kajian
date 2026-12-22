@@ -259,6 +259,7 @@ st.info(
     "serta inputan info dari umum. Tautan sumber tiap jadwal ada di "
     "kartu kajiannya. Jadwal dapat berubah sewaktu-waktu, "
     "mohon konfirmasi ke panitia atau masjid setempat."
+    "ℹ️ **cakupan wilayah:** jabodetabek "
 )
 
 # ---------- form input dari umum ----------
