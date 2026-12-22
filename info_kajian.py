@@ -248,6 +248,18 @@ st.title("📖 Agenda Kajian Islam")
 st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
            f"Total {len(df)} jadwal")
 
+# ---------- informasi sumber ----------
+st.info(
+    "ℹ️ **Sumber data:** jadwal di halaman ini dihimpun dari "
+    "[kajiansunnah.info](https://kajiansunnah.info), "
+    "[majelis.info](https://majelis.info), "
+    "channel Telegram [@jadwalkajianID](https://t.me/jadwalkajianID) "
+    "dan [@jadwalkajiansunnah](https://t.me/jadwalkajiansunnah), "
+    "serta usulan masyarakat. Tautan sumber tiap jadwal ada di "
+    "kartu kajiannya. Jadwal dapat berubah sewaktu-waktu, "
+    "mohon konfirmasi ke panitia atau masjid setempat."
+)
+
 # ---------- form input dari umum ----------
 with st.expander("➕ Input info Kajian"):
     st.caption("Punya info kajian? Kirim di sini, akan ditinjau "
@@ -267,8 +279,28 @@ else:
     kota_terpilih = None
     st.warning("Kolom kota tidak ditemukan di tabel Supabase.")
 
+# ---------- filter sumber kajian ----------
+def dari_kajian_sunnah(sumber):
+    s = str(sumber).lower()
+    return "kajiansunnah.info" in s or "jadwalkajiansunnah" in s
+
+mask_sunnah = df["sumber"].apply(dari_kajian_sunnah)
+pilihan_sumber = st.radio(
+    "Sumber kajian",
+    [f"Kajian Sunnah ({mask_sunnah.sum()})",
+     f"Selain Kajian Sunnah ({(~mask_sunnah).sum()})",
+     f"Semua ({len(df)})"],
+    index=2, horizontal=True)
+
+if pilihan_sumber.startswith("Kajian Sunnah"):
+    df_tampil = df[mask_sunnah]
+elif pilihan_sumber.startswith("Selain"):
+    df_tampil = df[~mask_sunnah]
+else:
+    df_tampil = df
+
 if kota_terpilih is not None:
-    hasil = df[df["kota"] == kota_terpilih].copy()
+    hasil = df_tampil[df_tampil["kota"] == kota_terpilih].copy()
 
     # buang baris yang judul dan masjidnya sama-sama kosong
     hasil = hasil[~((hasil["judul_kajian"] == "tidak ada info") &
@@ -349,11 +381,11 @@ else:
     # ---------- layar utama: hari ini & besok ----------
     kiri, kanan = st.columns(2)
     with kiri:
-        hari_ini = df[df["tanggal_dt"] == HARI_INI]
+        hari_ini = df_tampil[df_tampil["tanggal_dt"] == HARI_INI]
         st.header(f"Hari Ini ({len(hari_ini)})")
         kartu_kajian(hari_ini, "hari_ini")
     with kanan:
-        besok = df[df["tanggal_dt"] == BESOK]
+        besok = df_tampil[df_tampil["tanggal_dt"] == BESOK]
         st.header(f"Besok ({len(besok)})")
         kartu_kajian(besok, "besok")
 
