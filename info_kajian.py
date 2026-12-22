@@ -290,7 +290,7 @@ pilihan_sumber = st.radio(
     [f"Kajian Sunnah ({mask_sunnah.sum()})",
      f"Selain Kajian Sunnah ({(~mask_sunnah).sum()})",
      f"Semua ({len(df)})"],
-    index=2, horizontal=True)
+    index=0, horizontal=True)
 
 if pilihan_sumber.startswith("Kajian Sunnah"):
     df_tampil = df[mask_sunnah]
