@@ -250,7 +250,7 @@ st.caption(f"Hari ini {HARI_INI:%d-%m-%Y} • Besok {BESOK:%d-%m-%Y} • "
 
 # ---------- informasi sumber ----------
 st.info(
-    "ℹ️ **Sumber data:** jadwal di halaman ini dihimpun dari "
+    "ℹ️ **Sumber data:** jadwal di halaman ini dihimpun otomatis dari "
     "[kajiansunnah.info](https://kajiansunnah.info), "
     "[majelis.info](https://majelis.info), "
     "web al azhar(https://masjidagungalazhar.com), "
