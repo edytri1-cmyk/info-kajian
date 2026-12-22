@@ -258,8 +258,8 @@ st.info(
     "dan [@jadwalkajiansunnah](https://t.me/jadwalkajiansunnah), "
     "serta inputan info dari umum. Tautan sumber tiap jadwal ada di "
     "kartu kajiannya. Jadwal dapat berubah sewaktu-waktu, "
-    "mohon konfirmasi ke panitia atau masjid setempat."
-    "ℹ️ **cakupan wilayah:** jabodetabek "
+    "mohon konfirmasi ke panitia atau masjid setempat. "
+    "ℹ️ **cakupan wilayah:** jabodetabekpok "
 )
 
 # ---------- form input dari umum ----------
